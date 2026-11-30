@@ -10,6 +10,21 @@ were published to `master`.
 
 Nothing pending.
 
+## 2026-11-30
+
+### Added
+- **`pxtools/12-pattern-ui-actions.md`** — "`refreshAction` values":
+  - what each value generates: `Grid Refresh` → `Grid1.Refresh()`, `Form Refresh` → `Form.Refresh()`, `Local Refresh` → the `Refresh` command;
+  - for an action that opens a popup, use `Local Refresh`. GeneXus defers a `Refresh` placed after `Window.Open()` until the popup closes. Verified: with `Grid Refresh` the grid did not show the rows the popup added.
+- **`pxtools/02-pxparameterrequest.md`** — "Uploading a file: a `Blob` variable on the form" (verified on GeneXus 17, Java):
+  - the value arrives as `gxupload:<id>`, not as a path, and is resolved with the PXTools API `RetBlobPath`;
+  - the path is valid only during the request;
+  - for a Blob variable, `FileName` already includes the extension and `FileType` is `tmp`.
+- **`pxtools/02-pxparameterrequest.md`** — "`previousCode` is generated only with a `condition`": without `evaluateCondition="Event"` and a `condition`, the pattern emits no previousCode, and the build gives no warning (verified).
+- **`pxtools/01-pxworkwith.md`** — §8.4:
+  - a transaction-less instance that leaves `Display` at its default fails with *"Modes node is defined and no Transaction is asociated"* (verified);
+  - how to link from a View section to the View of another instance with a `callType="Link"` action, since `autolink` only reaches the instance's own level.
+
 ## 2026-11-28
 
 ### Added

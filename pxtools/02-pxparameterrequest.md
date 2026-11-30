@@ -378,6 +378,53 @@ drift apart: changing the form variable's `domain` leaves the copy in `variables
 
 The same rule exists for PXWorkWith (filters and grid columns); see `01-pxworkwith.md`.
 
+### Uploading a file: a `Blob` variable on the form
+
+A file is captured with a form variable of `dataType="Blob"` (a common look is `themeClass="ImportBlob"`)
+and passed to a procedure in the action's `parameters`. Three things about the value that arrives
+(verified on GeneXus 17, Java generator):
+
+- **It is not a file path.** Inside the procedure, the Blob converted to text is an upload reference of
+  the form `gxupload:<id>`; handing it to anything that opens files (a PDF reader, `File.Source`, a
+  FileStorage add) fails with *"file does not exist: gxupload:…"*. Resolve it with the PXTools API
+  **`RetBlobPath`** (`@PXTools/@APIs/APIs/BlobTools`): `&Path = RetBlobPath.Udp(&BlobAsText)`. It takes
+  and returns a `MaxStr`, so assign the Blob to a `MaxStr` variable first. If the value already is a path,
+  it is returned unchanged. It can be resolved in the generated panel before the call or inside the
+  procedure.
+- **The path is valid only during that request.** It points to the upload cache. Whatever must outlive
+  the request (a background task, a later reprocess) needs the file stored first, for example with
+  `AddFileStorage`, in the same call.
+- **`FileName` already includes the extension.** For a `Blob` *variable*, `&Blob.FileName` returns the
+  original name with its extension (`statement.pdf`) and `&Blob.FileType` returns `tmp` (the temporary
+  file). The `FileName + '.' + FileType` idiom of the GeneXus documentation applies to Blob *attributes*
+  with a `FileTypeAttribute`, not to variables.
+
+```xml
+<layouts>
+  <layout>
+    <attributes>
+      <variable name="File" description="File" dataType="Blob" themeClass="ImportBlob" />
+    </attributes>
+  </layout>
+</layouts>
+<actions>
+  <action caption="Process" evaluateCondition="Event" condition="not &amp;File.IsEmpty()"
+          errorMessage="Choose a file." previousCode="&amp;FileName = &amp;File.FileName.Trim()"
+          callType="Call" gxObject="PrcImportFile, Sales">
+    <parameters>
+      <parameter name="&amp;File" />
+      <parameter name="&amp;FileName" />
+    </parameters>
+  </action>
+</actions>
+```
+
+```genexus
+// Inside PrcImportFile (in:&File Blob, in:&FileName)
+&BlobAsText	= &File
+&LocalPath	= RetBlobPath.Udp(&BlobAsText)
+```
+
 ## 6. The action and call system
 
 ### Actions (buttons)
@@ -412,6 +459,15 @@ The `calls` node defines which objects run when the user confirms the form. The 
         parameters="&DateFrom, &DateTo, &CustomerId, &ReportType" />
 </calls>
 ```
+
+### `previousCode` is generated only with a `condition`
+
+In a PXParameterRequest action, `previousCode` is emitted inside the generated condition control.
+An action **without** `evaluateCondition="Event"` and a `condition` gets **no** previousCode in the
+generated object: the build succeeds, and the variable it was meant to fill reaches the call empty
+(verified). When an action has to prepare variables before the call, give it a condition — usually the
+form's natural validation, such as `not &File.IsEmpty()` — and check the generated `Pu…` panel for the
+line.
 
 ### The execution flow
 

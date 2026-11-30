@@ -115,6 +115,22 @@ The `action` node's structure is **practically identical** in all three patterns
 | `actionPostCode` | code | Procedural code run **after** the main invocation. Typical use: updating states, storing into WebSession, confirmation messages |
 | `refreshAction` | enum | How to refresh the screen/grid after the action |
 
+#### `refreshAction` values
+
+| Value | Generated after the invocation |
+|---|---|
+| `Grid Refresh` | `Grid1.Refresh()` |
+| `Form Refresh` | `Form.Refresh()` |
+| `Local Refresh` | the `Refresh` command |
+
+**An action that opens a popup** (`instanceObject` with `target="Modal"`, or a `New` window) is
+generated as `&Window.Open()` followed by the refresh line. GeneXus defers a `Refresh` command placed
+after `Window.Open()` until the popup closes, so the screen re-runs its Refresh and reloads the grid
+when the user returns. Use **`Local Refresh`** for these actions. Verified: with `Grid Refresh`, the
+grid did not show the rows the popup had just added; with `Local Refresh`, closing the popup posts the
+screen's refresh and the new rows appear. For actions that do not open a window (`callType="Call"` to
+a procedure), `Grid Refresh` is enough.
+
 ### Other properties
 
 | Property | Type | Description |

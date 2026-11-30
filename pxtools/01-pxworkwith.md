@@ -1052,6 +1052,27 @@ In real instances the `modes` node carries the modes as **attributes** (not subn
 
 **A standalone Selection (with no transaction):** when the PXWorkWith is not associated with a Transaction (its base table comes from inference), the **4** modes interacting with the transaction — `Insert`, `Update`, `Delete`, `Display` — must be set to **`false`** (there is no transaction to navigate to). `Export="true"` is independent and enables the Excel export; it is a valid use of the `modes` node even in a read-only listing. The link to the View is kept through `descriptionAttribute` / `<link>` (it does not depend on the `Display` mode).
 
+Leaving `Display` at its default is not harmless: with `<modes Insert="false" Update="false" Delete="false" />`
+and no transaction, applying the instance fails with *"Modes node is defined and no Transaction is
+asociated"* and nothing is generated (verified). `Display="false"` has to be explicit.
+
+**Linking to the View of another instance.** `autolink="True"` links only to the View of the instance's
+own level. When a View section lists rows of an entity that has its own (transaction-less) PXWorkWith,
+the link to that entity's View is an action:
+
+```xml
+<action name="Open" controlType="Text" caption="Open" inGrid="True" callType="Link"
+        instanceObject="PXWorkWithOrderLines, Sales" instanceLevel="OrderLines"
+        instanceLevelNode="View">
+  <parameters>
+    <parameter name="OrderId" />
+    <parameter name="OrderLineId" />
+  </parameters>
+</action>
+```
+
+With `ConvertInGridActions` it becomes a button below the grid that asks for a selected row.
+
 ---
 
 ## 9. Code hooks (Events and Codes)
