@@ -10,6 +10,13 @@ were published to `master`.
 
 Nothing pending.
 
+## 2026-12-01
+
+### Changed
+- **`pxtools/modules/taskmanager.md`** — §5.2, how to run a `Once` task again:
+  - it no longer says that `Once` tasks are re-run with **Retry**: Retry only appears while the last execution is `Fail` or `KillRequested`, so a `Once` task that succeeded was left with no action;
+  - it documents the new **Run Again** action of the Executions tab: it shows when `ChkTaskManagerCanRunAgain` says the task is `Once` and has no `Suspended` execution, and queues an execution of type `Task` (a user-requested run, not counted against `RetryTimes`). Verified on GeneXus 17.
+
 ## 2026-11-30
 
 ### Added
