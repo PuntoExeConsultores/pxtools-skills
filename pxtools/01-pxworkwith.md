@@ -578,6 +578,39 @@ Each action inside `actions` has the following structure:
 | `confirm` | text or boolean | A confirmation dialog before executing |
 | `security` | object + operation | Access control (a GAM/PXSecurity object and operation) |
 
+### Multi-row actions: Selected Rows or All Rows
+
+An action outside the grid that works on its lines is a multi-row action: `multiRowSelection="True"`, with
+`saveRows` saying how it runs (`Execute on Each Line` calls the object once per line, with that line's
+values). Which lines it runs on is `selectRows`:
+
+| `selectRows` | What the grid shows | Which lines run |
+|---|---|---|
+| `Selected Rows` (the default when omitted) | a `&Selected` checkbox column | only the checked lines |
+| `All Rows` | no checkbox column | every line of the grid |
+
+**When the user's choice is already in an editable cell of the line, use `All Rows`.** For example, a
+grid where each line has a combo to pick a value and one action applies the picked values. With
+`Selected Rows` the user has to pick the value **and** tick the line: the checkbox adds nothing, and a
+line with a value but not ticked is silently skipped.
+
+With `All Rows` the called object runs for **every** line, so it has to skip the lines where nothing was
+picked, without an error or a message. Otherwise each untouched line shows the same "pick a value"
+message.
+
+```xml
+<action name="Assign" caption="Assign" callType="Call" gxObject="UpdAssignLine, MyModule"
+        multiRowSelection="True" saveRows="Execute on Each Line" selectRows="All Rows"
+        refreshAction="Grid Refresh">
+  <parameters>
+    <parameter name="&amp;HeaderId" />
+    <parameter name="LineId" />
+    <parameter name="&amp;PickedValue" />  <!-- the editable cell: empty = skip this line -->
+    <parameter name="&amp;Message" />
+  </parameters>
+</action>
+```
+
 ### Per-row conditional actions
 
 Actions support **conditional visibility per row** through the `condition` property evaluated in the grid's Load. Beyond that, the **Conditional Calls** concept lets a single action have **different behaviours depending on the context** of each row's information:

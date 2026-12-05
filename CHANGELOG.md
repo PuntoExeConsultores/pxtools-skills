@@ -10,6 +10,14 @@ were published to `master`.
 
 Nothing pending.
 
+## 2026-12-05
+
+### Added
+- **`pxtools/01-pxworkwith.md`** — "Multi-row actions: Selected Rows or All Rows":
+  - what `selectRows` does: `Selected Rows` (the default) adds the `&Selected` checkbox column and runs only the checked lines; `All Rows` shows no checkbox and runs every line;
+  - when the user's choice is already in an editable cell of each line (for example a combo per line), use `All Rows`: with `Selected Rows` the user has to pick the value and also tick the line, and a line with a value but not ticked is skipped;
+  - with `All Rows` the called object runs for every line, so it must skip the lines with nothing picked without an error or a message.
+
 ## 2026-12-01
 
 ### Changed
