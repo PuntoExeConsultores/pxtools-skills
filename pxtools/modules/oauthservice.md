@@ -44,7 +44,7 @@ device, say), `AuthorizationId` is what tells the connections apart, not `Accoun
 | Transaction | What a row is |
 |---|---|
 | `OAuthServiceTokenPolicy` | A named duration profile: access and refresh lifetimes, or "never expires" |
-| `OAuthServiceClient` | A registered application: public id, secret, one redirect URI, status, policy |
+| `OAuthServiceClient` | A registered application: public id, secret, one redirect URI, status, policy, and optionally the account it acts as (`OAuthServiceClientAccountReference`, "Acts As Account") |
 | `OAuthServiceAuthorization` | One account's consent to one client: code, scopes, PKCE challenge, status |
 | `OAuthServiceToken` | One issued credential: code, use type (access/refresh), format, status |
 
@@ -67,11 +67,23 @@ lives 10 minutes. The browser is redirected back with the code. `Token` then ver
 verifier, the client credentials and the normalized redirect URI, loads the policy and calls
 `CreateTokens`.
 
-**Refresh** — the same endpoint, looking the code up among refresh tokens. The refresh token is **not
-rotated**.
+**Refresh** — the same endpoint, looking the code up among refresh tokens. The refresh token **is
+rotated**: every refresh disables the previous refresh token of the authorization and issues a new one
+whose lifetime counts from that moment. An authorization in use never expires; one left unused for the
+policy's refresh lifetime does, and the person has to consent again. Consequences for the client:
+- it must store the new `refresh_token` of every response — the old one answers `invalid_grant`;
+- two simultaneous refreshes with the same token: the first wins, the second gets `invalid_grant`;
+- a copied refresh token dies as soon as the legitimate client refreshes.
 
-**Client credentials** — the client authenticates and a *synthetic* authorization is created with the
-client id as its account reference, to keep the relational model consistent.
+**Client credentials** — the client authenticates and a *synthetic* authorization is created to keep the
+relational model consistent. Its account reference is the client's **Acts As Account**
+(`OAuthServiceClientAccountReference`) when it is filled, and the client id otherwise. Acts As Account
+is what lets a machine-to-machine client work as a service account: a resource server that resolves the
+account reference to a user (the MCP server does) sees that user, with that user's permissions. It is
+set by hand from the back office only — `Register` (open dynamic registration) never fills it, or anyone
+could register a client acting as somebody else. The client's secret is then as good as that account's
+password: give the account only the permissions the integration needs, and disable the client to cut
+it off (`RetDataFromToken` rejects the tokens of a disabled client at once).
 
 **Internal / headless** — `CreateInternalAuthorization` (`Personalized/`) does the same in-process:
 no browser, no PKCE, because the code never travels. Consumers then ask `RetTokenForAuthorization`

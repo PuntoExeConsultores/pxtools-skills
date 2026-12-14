@@ -10,6 +10,21 @@ were published to `master`.
 
 Nothing pending.
 
+## 2026-12-14
+
+### Changed
+- **`pxtools/modules/oauthservice.md`** — §5 "Refresh": the refresh token **is now rotated**:
+  - every refresh disables the previous refresh token of the authorization and issues a new one whose lifetime counts from that moment, so an authorization in use never expires and one left unused for the policy's refresh lifetime does;
+  - the client must store the new `refresh_token` of every response: the old one answers `invalid_grant`, and of two simultaneous refreshes with the same token the second gets `invalid_grant`;
+  - verified on GeneXus 17: exchange the code (A), refresh with A (B ≠ A), refresh with A again (`invalid_grant`), refresh with B (OK).
+
+### Added
+- **`pxtools/modules/oauthservice.md`** — §3 and §5 "Client credentials": the client's optional **Acts As Account** (`OAuthServiceClientAccountReference`):
+  - when filled, a `client_credentials` token carries it as its account reference instead of the client id, so a machine-to-machine client works as a service account and a resource server that resolves the account to a user (the MCP server does) sees that user with that user's permissions;
+  - it is set by hand from the back office only: `Register` (open dynamic registration) never fills it;
+  - disabling the client cuts its tokens off at once (`RetDataFromToken`);
+  - verified on GeneXus 17 against the MCP server: filled → `tools/list` and `tools/call` answer with that user's data; empty → 403 as before; client disabled → the issued token gets 401.
+
 ## 2026-12-05
 
 ### Added
