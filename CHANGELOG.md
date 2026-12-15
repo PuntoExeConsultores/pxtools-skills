@@ -10,6 +10,16 @@ were published to `master`.
 
 Nothing pending.
 
+## 2026-12-15
+
+### Fixed
+- **`pxtools/modules/oauthservice.md`** — the purge no longer deletes an authorization the installation still references:
+  - before deleting an expired or revoked authorization, `PurgeExpiredTokens` asks the new `Personalized/` hook `ChkOAuthServiceAuthorizationInUse`, which ships answering "not in use"; an installation whose tables hold a foreign key to `OAuthServiceAuthorization` must check them there;
+  - without it a single referencing row made the whole purge fail on the foreign key and roll back, every run;
+  - §8 Traps: the purge task cannot be scheduled until `RetDynamicCallReferencesOAuthService` is registered in `AddDynamicCallReferences`; without that line the Task Manager does not offer it and the token tables grow without limit;
+  - verified on GeneXus 17: before the fix the task failed with the foreign key of a chat link; after it, it deleted 1855 tokens and 1138 authorizations and kept the authorization an active link still points at.
+- **`pxtools/modules/messaging.md`** — unlinking now sets the link's authorization to null, so the revoked authorization can be purged; an installation using Messaging implements the OAuth hook over `MessagingLink`, in every status.
+
 ## 2026-12-14
 
 ### Changed

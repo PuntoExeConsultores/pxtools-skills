@@ -93,7 +93,10 @@ chat channel or a device uses.
 **Validation** — a resource server calls `RetDataFromToken` and then `HasScope`. `HasScope` pads with
 spaces on both sides, so `write` does not match `write:invoices`.
 
-**Purge** — a TaskManager task deletes expired and revoked rows.
+**Purge** — a TaskManager task deletes expired and revoked rows. Before deleting an authorization
+it asks `ChkOAuthServiceAuthorizationInUse` whether the installation still references it, and keeps
+it if so: a foreign key pointing at a deleted authorization would fail the whole purge, which commits
+once at the end and therefore rolls back everything.
 
 ## 6. APIs vs Personalized
 
@@ -111,6 +114,7 @@ spaces on both sides, so `write` does not match `write:invoices`.
   | `RetUserInfo` | returns only the subject |
   | `RetOAuthServiceIssuer` | reads a system parameter that starts empty |
   | `SendTokenToThirdParty` | a message, no delivery |
+  | `ChkOAuthServiceAuthorizationInUse` | answers "not in use"; an installation whose tables hold a foreign key to `OAuthServiceAuthorization` (a chat link, for instance) must check them here |
 
   Also here: `Authorization` (the consent screen), `CheckUserLoginData`,
   `CreateInternalAuthorization`, `RetTokenForAuthorization`, and the module's three registrations.
@@ -139,6 +143,10 @@ then authorizations, then the client.
   the domain root and GeneXus publishes under the application path.
 - **Dynamic registration is open by design** — the risk is bounded because a fresh client holds no
   authorization. Self-registered clients get a name prefix so they can be listed and purged.
+- **The purge task cannot be scheduled until `RetDynamicCallReferencesOAuthService` is registered in
+  `AddDynamicCallReferences`** (`@DynamicCallReferences/Personalized/`). Without that line the Task
+  Manager does not offer the execution code and nothing warns: the purge simply never runs, and the
+  token tables grow without limit.
 - **Seeding overwrites hand-edited token policies.** An installation that needs its own durations
   declares its own policy instead of editing the seeded ones.
 

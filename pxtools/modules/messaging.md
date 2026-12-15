@@ -38,7 +38,13 @@ Two behaviours follow from that and make no sense without it:
 - If the authorization died but the link is still `Active`, a new one is issued silently and the
   person is not asked to link again.
 - Unlinking does not flag the row and stop there: `MessagingUnlink` **revokes the authorization**,
-  because a live token would otherwise keep working until it expired.
+  because a live token would otherwise keep working until it expired. The revoked link also lets go
+  of the authorization (the column is set to null): it is a foreign key, and kept it would pin a dead
+  authorization that the OAuth purge then has to skip.
+- The OAuth purge must not delete an authorization a link still points at — a link that is `Active`
+  but whose tokens all expired is waiting for the person to write again. An installation that uses
+  this module must implement OAuth Service's `ChkOAuthServiceAuthorizationInUse` hook to look at
+  `MessagingLink`, in every status: the foreign key does not look at the link's status.
 
 **The chat id does not identify the bot.** On the platforms implemented, a private chat's id is the
 person's own user id, and it is the same number across bots. That is why every table that holds a
