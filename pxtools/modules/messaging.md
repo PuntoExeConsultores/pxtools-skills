@@ -24,7 +24,9 @@ Two ideas carry the whole module.
 **A row of `MessagingAccounts` is one bot.** It holds the bot token, the webhook secret and the
 username. Everything the module does is scoped by an account: a chat belongs to an account, a message
 was received by an account, a document goes out through an account. An installation can run several
-bots at once — one per tenant, one for a pilot — without them seeing each other.
+bots at once — one per tenant, one for a pilot — without them seeing each other. A user links their
+chat to **the assistant's bot**, which the installation names through `RetMessagingLinkAccountId` — not
+to a company's own bot, the one its end customers talk to.
 
 **A row of `MessagingLink` is not a directory entry, it is the credential.** A chat arrives as a
 number with no identity and no permission. When someone redeems a link code, `MessagingLinkChat`
@@ -175,6 +177,7 @@ the account has to travel with the invitation or it would be checked against the
   | `RetMessagingSystemPrompt` | What the model is told it is |
   | `RetMessagingExtraCommands` | Situational commands, offered only while they apply |
   | `RetMessagingMiniAppTarget` | Which screen an invitation opens |
+  | `RetMessagingLinkAccountId` | Which bot the linking panel links a user's chat to: the assistant's. Zero means none, and the panel reports the channel unavailable |
   | `RetMessagingLogFilterData` | What to stamp the log row with, once the chat has an identity |
   | `MessagingTargetRejected` | What to do when the provider says a chat rejected the delivery |
   | `RetSystemParametersMessaging` / `RetMenusMessaging` / `RetDynamicCallReferencesMessaging` | The module's registrations |

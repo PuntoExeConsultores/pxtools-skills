@@ -10,6 +10,14 @@ were published to `master`.
 
 Nothing pending.
 
+## 2026-12-16
+
+### Fixed
+- **`pxtools/modules/messaging.md`** — the linking panel links a user's chat to the assistant's bot:
+  - the bot is now named by the installation through the new `Personalized/` hook `RetMessagingLinkAccountId`; the panel used to read the bot of the user's own company, which is the one its end customers talk to;
+  - when no bot can be resolved the panel reports the channel unavailable instead of failing on the foreign key of the link code;
+  - §2 says which bot a link belongs to, and §8 lists the hook.
+
 ## 2026-12-15
 
 ### Fixed
